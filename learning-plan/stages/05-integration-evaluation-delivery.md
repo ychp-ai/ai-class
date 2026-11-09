@@ -117,8 +117,8 @@ class ExecutionResult(BaseModel):
 | 周三 | 补关键路径自动测试 | 优先覆盖用户主流程、权限拒绝和曾经失败的案例，不追求无意义覆盖率<br>相关资料：[Martin Fowler：Test Pyramid](https://martinfowler.com/articles/practical-test-pyramid.html) | 主要场景有回归保护 |
 | 周四 | 完成安全章节和威胁模型 | 按资产、信任边界、攻击路径、防护和残余风险组织，并确保与真实实现一致<br>相关资料：[OWASP Threat Modeling](https://owasp.org/www-community/Threat_Modeling) | 权限边界与残余风险明确 |
 | 周五 | 完成 README、架构图和示例 | 邀请不了解项目的人按文档尝试，记录所有隐式步骤和过期图示<br>相关资料：[Diátaxis 文档框架](https://diataxis.fr/) | 新人可按文档运行 |
-| 周六 | 准备 10 分钟演示 | 预先固定数据和命令，依次展示成功、拒答、审批和危险操作阻断<br>相关资料：[Google SRE：Testing for Reliability](https://sre.google/sre-book/testing-reliability/) | 能展示成功、失败和阻断场景 |
-| 周日 | 应用复盘和平台化输入 | 用量化证据描述贡献，明确哪些能力应沉淀为平台、哪些仍属于场景实现<br>相关资料：[成果与提交标准](../06-deliverable-standards.md) | 完成本周提交 |
+| 周六 | 演示、用户任务试用与反馈回归 | 复用固定数据：10 分钟展示成功、拒答、审批和危险操作阻断；20 分钟独立任务试用；20 分钟将一条反馈转为回归并记录改前/改后；10 分钟整理。不可得真实用户时明确模拟，不改冻结留出集<br>相关资料：[Google SRE：Testing for Reliability](https://sre.google/sre-book/testing-reliability/) | 演示、任务完成/纠正/放弃原因和一条反馈回归证据 |
+| 周日 | 应用复盘和平台化输入 | 用运行与试用证据描述贡献，给问题分配 ID，明确哪些能力应沉淀为平台、哪些仍属于场景实现；实际/模拟与未修复项分开<br>相关资料：[成果与提交标准](../06-deliverable-standards.md) | 完成本周提交 |
 
 ### 本周提交
 
@@ -133,6 +133,7 @@ class ExecutionResult(BaseModel):
 - `docs/security.md`、`docs/evaluation.md`、`docs/architecture.md`。
 - 演示脚本：RAG 成功、拒答、只读分析、写操作审批、危险命令阻断。
 - 已知限制、后续规划、项目复盘和简历描述。
+- 用户任务试用记录、一条脱敏反馈到回归用例的证据，以及问题 ID 到平台化需求的初始映射；字段与课时口径见[成果标准](../06-deliverable-standards.md#产品优先的递进证据2026-11-09-修订)。
 
 验收标准：在干净环境按文档可以启动；演示不依赖手工修改数据库；测试和 Eval 命令可执行；仓库无密钥；失败和安全阻断场景能够稳定复现。
 
@@ -142,7 +143,7 @@ class ExecutionResult(BaseModel):
 - LangGraph 明确控制哪些任务只读、需审批或拒绝。
 - Claude Agent 只在隔离工作区执行。
 - RAG 和 Agent 都有固定评测集、Baseline、留出对照、评分复核和失败分析；能用一例最小复现定位失败层，并解释模型重跑的不确定性。
-- 运行、测试、评测和演示均有文档。
+- 运行、测试、评测和演示均有文档；至少一项真实或明确模拟的用户任务试用有完成、纠正/失败与反馈回归证据。
 - 能在 10 分钟内解释业务价值、架构取舍、效果和风险。
 
 ## 学习建议

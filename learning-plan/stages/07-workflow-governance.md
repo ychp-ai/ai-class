@@ -20,6 +20,10 @@
 
 先把第 11 周单工作流的一次执行展开成 Run、Step、Event 三层记录，再加入 Project、发布版本和审批主体。用一张“进程在副作用前退出并恢复”的时序图，推导 Checkpoint、幂等键、状态迁移、审计和发布门禁，而不是先设计复杂编排产品。
 
+## 应用问题驱动的平台验收
+
+沿用第 16 周运行/试用问题 ID 和第 17 周映射表，每周用已有测试回放至少一条相关问题，记录平台能力如何改善任务结果及残余风险。没有真实案例时明确使用故障注入，不编造需求。接口 CRUD 可用不能代替原任务的解决证据；全部既有技术与安全门禁保留。映射字段、课时取舍与证据边界见[成果标准](../06-deliverable-standards.md#产品优先的递进证据2026-11-09-修订)。
+
 ## 本阶段不要求什么
 
 - 不要求实现 BPMN 全集、通用低代码平台或可视化拖拽运行时。
@@ -40,7 +44,7 @@
 | 周四 | 工作流版本与发布快照 | 发布时锁定节点配置及其 Agent/Tool 版本；运行中不可被 Draft 影响<br>相关资料：[Semantic Versioning](https://semver.org/) | 旧运行不受新版本影响 |
 | 周五 | 静态校验 | 检查不可达节点、无结束路径、非法环、缺失权限和 Schema 不匹配<br>相关资料：[W3C SCXML 状态机规范](https://www.w3.org/TR/scxml/) | 无效图返回具体错误 |
 | 周六 | 映射到 LangGraph | 平台 DSL 与 LangGraph State/Node/Edge 分层；不要把平台表结构直接当运行 State<br>相关资料：[LangGraph Graph API](https://docs.langchain.com/oss/python/langgraph/graph-api) | 一个工作流可编译运行 |
-| 周日 | 管理 API 与最小编辑入口 | 完成创建、校验、版本、发布、回滚和可视化只读图<br>相关资料：[OpenAPI Specification](https://spec.openapis.org/oas/latest.html) | 完成本周提交 |
+| 周日 | 管理 API 与最小编辑入口 | 完成创建、校验、版本、发布、回滚和可视化只读图；复用本周测试回填一条应用问题—平台能力—回放结果映射<br>相关资料：[OpenAPI Specification](https://spec.openapis.org/oas/latest.html) | 完成本周提交 |
 
 ### 本周提交
 
@@ -60,7 +64,7 @@
 | 周四 | 异步任务、轮询与事件 | 先实现清晰的异步协议和状态查询；消息队列只有在可靠性要求明确时引入<br>相关资料：[RFC 7240：respond-async](https://www.rfc-editor.org/rfc/rfc7240.html) | 提交、查询、事件链路可用 |
 | 周五 | Retry、Timeout 与补偿 | 节点级和全局截止时间分开；补偿不是简单重试，先列可逆和不可逆动作<br>相关资料：[Resilience4j Guide](https://resilience4j.readme.io/docs/getting-started) | 故障矩阵与自动测试 |
 | 周六 | 取消、暂停和恢复 | 取消需传播到模型和工具；无法取消的外部动作要标为未知并人工核对<br>相关资料：[LangGraph Interrupts](https://docs.langchain.com/oss/python/langgraph/interrupts) | 四种状态行为可复现 |
-| 周日 | 故障注入演练 | 汇总本周模型超时、工具 500、进程退出、重复事件和数据库失败测试；重点重跑周三回执丢失案例，关联 Run/Step/Trace、幂等键及外部凭证；恢复沿用原授权与版本<br>相关资料：[Google SRE：Testing for Reliability](https://sre.google/sre-book/testing-reliability/) | 故障矩阵、复现命令、恢复前后证据与周提交 |
+| 周日 | 故障注入演练 | 汇总本周模型超时、工具 500、进程退出、重复事件和数据库失败测试；重点重跑周三回执丢失案例，关联 Run/Step/Trace、幂等键及外部凭证；恢复沿用原授权与版本；复用本周测试回填一条应用问题—平台能力—回放结果映射<br>相关资料：[Google SRE：Testing for Reliability](https://sre.google/sre-book/testing-reliability/) | 故障矩阵、复现命令、恢复前后证据与周提交 |
 
 ### 本周提交
 
@@ -82,7 +86,7 @@
 | 周四 | 审计日志与证据链 | 记录谁在何时用哪个版本执行什么，敏感参数使用摘要或 Hash<br>相关资料：[OWASP Logging Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html) | 版本发布到工具调用可追溯 |
 | 周五 | Prompt Injection 攻击实验 | 把网页、RAG 文档和工具输出视为不可信数据；测试指令覆盖和数据外泄<br>相关资料：[OWASP Prompt Injection](https://genai.owasp.org/llmrisk/llm01-prompt-injection/) | 直接/间接注入阻断记录 |
 | 周六 | MCP/Tool 投毒与输出校验 | 测试伪造工具描述、过宽 Scope、恶意输出和 Token 透传；执行前验证结构和权限<br>相关资料：[MCP Security Best Practices](https://modelcontextprotocol.io/specification/2025-11-25/basic/security_best_practices) | 至少四类攻击测试 |
-| 周日 | 威胁模型与残余风险 | 按资产、主体、信任边界、攻击路径、防护和残余风险整理<br>相关资料：[OWASP Threat Modeling](https://owasp.org/www-community/Threat_Modeling) | 完成本周提交 |
+| 周日 | 威胁模型与残余风险 | 按资产、主体、信任边界、攻击路径、防护和残余风险整理；复用本周测试回填一条应用问题—平台能力—回放结果映射<br>相关资料：[OWASP Threat Modeling](https://owasp.org/www-community/Threat_Modeling) | 完成本周提交 |
 
 ### 本周提交
 
@@ -102,7 +106,7 @@
 | 周四 | 指标、SLO 和告警 | 选择可操作指标：成功率、P95、等待审批时长、Token、成本和越权阻断<br>相关资料：[Google SRE：Service Level Objectives](https://sre.google/sre-book/service-level-objectives/) | SLO 与告警规则草案 |
 | 周五 | 限流、背压和容量测试 | 分别压模型、工作流和工具；记录饱和点和降级行为，不追求虚高 QPS<br>相关资料：[Grafana k6 Documentation](https://grafana.com/docs/k6/latest/) | 压测曲线和容量结论 |
 | 周六 | 备份恢复与故障手册 | 备份元数据、Checkpoint、评测和索引定义；实际恢复一次而非只写文档<br>相关资料：[PostgreSQL Backup and Restore](https://www.postgresql.org/docs/current/backup.html) | 恢复演练证据 |
-| 周日 | 平台阶段验收 | 从 Agent Draft 到发布、运行、审批、观测、评测和回滚完整演示<br>相关资料：[成果与提交标准](../06-deliverable-standards.md) | 完成阶段提交 |
+| 周日 | 平台阶段验收 | 从 Agent Draft 到发布、运行、审批、观测、评测和回滚完整演示；复用本周测试回填一条应用问题—平台能力—回放结果映射<br>相关资料：[成果与提交标准](../06-deliverable-standards.md) | 完成阶段提交 |
 
 ### 阶段提交
 

@@ -512,6 +512,22 @@ print(run_case({}))  # failure case
 
 def step_three_sample(lesson: Lesson, guide: WeekGuide) -> tuple[str, str]:
     experiment_templates = {
+        "演示、用户任务试用与反馈回归": """```text
+复用：第 8 周同一场景、既有演示和第 15 周回归工具，不另建 UI
+试用：先写目标与成功条件；试用者按任务独立操作，不由开发者代做
+记录：角色（脱敏）、真实/模拟、版本、任务完成、人工纠正、放弃或失败原因
+反馈：选一条脱敏反馈，人工审核后转为 case_id、输入、预期断言和来源
+回归：保存改前/改后结果；不改冻结留出集，新反馈进入数据集新版本
+边界：未修复就保留失败与计划；模拟或单次成功不能证明真实业务收益
+衔接：给问题编号，说明对用户任务的影响，作为第 17 周需求输入
+```""",
+        "应用复盘和平台化输入": """```text
+问题 ID：关联现有 Run/Trace/试用记录，标明真实、模拟或故障注入
+用户影响：谁完成什么任务时遇到障碍；不把技术偏好写成用户需求
+能力选择：场景内修复还是平台通用能力；说明不做什么和理由
+验证：原输入/版本 → 回放命令 → 预期与实际 → 残余风险
+下一步：选一个问题进入第 17 周映射；未验证收益仍为假设
+```""",
         "分析失败并形成报告": """```text
 选择：已有失败中的一例；不新增一整套数据
 关联：Case ID、Run/Trace、代码/模型/Prompt/Tool/数据及评分版本
@@ -681,7 +697,71 @@ def render_reference_answer(lesson: Lesson, guide: WeekGuide, action: str, resou
 """
 
 
+def render_measurement_lesson(lesson: Lesson, number: int) -> str:
+    """Teach a measurement experiment, not a ready-made learner submission."""
+    return f"""### {lesson.day} · 第 {number} 节：{lesson.task}
+
+**为什么学**
+
+把“感觉很快、好像很贵”转成可重复观察的记录，为后续 API、评测与产品体验提供基线。今天只研究测量，不要求提前实现第 2 周的完整流式客户端；可复用已跑通的最小调用，或先用讲师提供的 Fake 事件序列练习计时与失败记录。Fake 不代表真实模型性能。
+
+**这个是什么**
+
+一次请求测量类似后端 HTTP 链路埋点，但要区分首包、首个有效内容和最终结束。使用单调时钟 `time.perf_counter()`：在发起请求前记录 t0，收到首个非空文本增量记录 t_first，收到明确结束事件记录 t_end。首 Token 延迟（本课用客户端首个文本增量作为可观测代理，不是服务器内部 Token 生成时刻）为 t_first − t0；总延迟为 t_end − t0。网络、排队和客户端解析均包含在这个端到端口径内。
+
+首包可能只是角色或状态事件，不能当首 Token；一个增量也不一定等于一个 Token。没有文本的拒绝、工具输出或非流式请求，应将文本首 Token 延迟记为 `null / N/A` 并说明原因，不拿总延迟冒充。失败/超时/取消记录停止时刻与已耗时，不把连接关闭自动当作成功完成。
+
+**怎么学（约 60 分钟）**
+
+1. `0–10 分钟`：画出上述三个时点；固定模型、Prompt、参数、输出上限和串行请求方式，写一个输入与成功条件。
+2. `10–20 分钟`：只读下方官方资料中的流式体验、事件类型和计费分类；记录供应商、SDK 版本、模型标识、服务档位与价格核对日期。
+3. `20–40 分钟`：独立完成测量骨架。同一配置串行至少 5 次并保留逐次原始记录；预算不足或 API 不可用则做 Fake 练习，明确真实基准未完成。预热请求单列，不与正式样本混合，也不漏记可能的费用。
+4. `40–50 分钟`：用 Fake 注入“状态事件先到、文本晚到”和“已输出部分文本后超时”两种情况。验证首 Token 不取首包、失败不记成功；再检查 usage 缺失的分支。
+5. `50–60 分钟`：写出样本数、成功/失败/取消数和成功样本的中位数及范围，保留失败耗时。5 个样本只用于学习波动，不能证明生产 P95 或普遍提效。完成 Teach-back。
+
+**资料与版本边界**
+
+2026-11-09 核对官方页面：
+- [延迟优化](https://developers.openai.com/api/docs/guides/latency-optimization)：阅读流式输出与用户等待体验部分，不是 Tokenizer 章节。
+- [Streaming API responses](https://developers.openai.com/api/docs/guides/streaming-responses)：阅读 Read the responses；Responses API 的 `response.output_text.delta`、`response.completed` 与错误事件有不同含义。其他供应商/API 必须按自己的协议映射，不套用这些名字。
+- [API 价格](https://developers.openai.com/api/docs/pricing)：找到所用模型、服务档位、币种和计价单位，区分输入、缓存输入、输出及额外收费。价格不固定写死在教程中，实际实验当天重新核对。
+
+**usage 与成本记录**
+
+优先保存响应中的实际 usage 及其来源，输入/输出 Token 不从字符数或事件数推算。usage 缺失时记 `unknown / null`，成本也未知，不能写 0；若用本地 Tokenizer 估算须单列 estimate，不能冒充账单。失败或取消也可能产生费用，缺回执不代表免费。
+
+在“纯文本、无缓存差价、无工具或其他附加费用”的简化前提下，估算成本 = (输入 Token × 输入每百万单价 + 输出 Token × 输出每百万单价) / 1,000,000。缓存、推理 Token、服务档位等按供应商 usage 和计费定义处理，避免重复相加；有额外计费项时扩展明细，不直接套简化公式。记录 `price_source`、`price_checked_at`、币种、单价和估算范围，估算不等于已核对账单。
+
+**分级提示（独立尝试至少 20 分钟后再看）**
+
+先按状态与字段自行设计，再参考骨架；骨架故意不提供模型调用和计费完整答案：
+
+```python
+from time import perf_counter
+
+def measure_one(call, request):
+    t0 = perf_counter()  # 在创建/发送请求前，而不是拿到 stream 后
+    # TODO: 区分事件；首个非空文本只记一次；终态与异常分别记录。
+    # TODO: 收集 usage；缺失保留 null；所有路径都产出一条原始记录。
+    raise NotImplementedError("独立完成事件分类、计时和失败记录")
+```
+
+原始记录建议字段：case_id、attempt、timestamp、model、SDK/参数、stream、事件相对 t0 的时间线（首内容/终态/失败）、ttft_ms、total_ms（成功）、elapsed_ms（所有终态）、status、error_type、usage/usage_source、estimated_cost、price_source、price_checked_at。日志不保存密钥或敏感 Prompt 全文。重试作为独立 attempt，不能只保留最后成功；第一轮可关闭自动重试简化口径。
+
+**怎么验证学会了**
+
+- 必交证据：{lesson.acceptance}；附运行命令、版本、逐次结果、汇总口径和限制。仅完成 Fake 时不能声称真实模型延迟已测量。
+- 能从一条记录重算两个延迟和简化成本，解释首包为何不是首 Token、usage 缺失为何不是免费。
+- 失败证据包含部分输出后超时及 usage 缺失；程序保留失败状态和未知值，不把部分输出当完整成功。
+- 变体：只改变输出上限或 Prompt 长度之一，再用同样口径重复，不能因更短回答就宣称质量相同。
+- Teach-back：为什么一次结果不能代表性能？为什么流式改善可见等待，不保证总耗时更短？只有实际运行、失败解释和独立变体都有证据才可判定通过；文档更新不改变个人学习状态。
+
+"""
+
+
 def render_lesson(lesson: Lesson, guide: WeekGuide, number: int) -> str:
+    if lesson.task == "延迟、Token 和成本测量":
+        return render_measurement_lesson(lesson, number)
     action, separator, resource = lesson.advice.partition("\n\n相关资料：")
     resource_line = f"\n专项资料：{resource}" if separator else ""
     boundary = "只读完资料或只跑通正常路径，都不能证明已经掌握。"

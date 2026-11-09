@@ -8,7 +8,7 @@
 - [ ] 训练、推理、逐 Token 生成和最小 Transformer/Attention 直觉说明。
 - [ ] Tokenizer 中英文与代码对比实验。
 - [ ] Embedding、采样参数和上下文污染实验。
-- [ ] 延迟、Token 与成本的原始记录。
+- [ ] 延迟、Token 与成本的原始记录：同配置至少 5 次，区分首个有效文本与总耗时，保留失败/取消、usage 未知值与价格来源/日期；Fake 与真实测量分开标注。
 - [ ] `docs/llm-engineering-basics.md`。
 - [ ] Python 3.11+ 环境、依赖版本、pytest 命令和一次失败运行记录。
 

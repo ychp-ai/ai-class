@@ -61,12 +61,12 @@
 | 日期 | 学习任务 | 当天学习建议 | 当天验收 |
 | --- | --- | --- | --- |
 | 周一 | 理解解析、切片、索引、检索和生成 | 为每一步写清输入输出和可能失败点，区分检索质量与生成质量<br>相关资料：[Spring AI RAG](https://docs.spring.io/spring-ai/reference/api/retrieval-augmented-generation.html) | 绘制 RAG 流程图 |
-| 周二 | 准备 5–10 个文档或代码文件 | 选自己能判断答案的资料，提前写 5 个问题和预期来源，避免事后挑题<br>相关资料：[个人仓库 RAG 资料目录模板](../../templates/learner-repository/data/docs/README.md) | 放入个人仓库的 `data/docs` |
+| 周二 | 准备 5–10 个文档或代码文件 | 沿用第 2–4 周场景，选自己能判断答案的自建/脱敏资料，提前写 5 个问题和预期来源，避免事后挑题<br>相关资料：[个人仓库 RAG 资料目录模板](../../templates/learner-repository/data/docs/README.md) | 放入个人仓库的 `data/docs` |
 | 周三 | 文档解析与切片 | 先打印 Chunk 人工检查，不要只看数量；保留标题、路径和位置元数据<br>相关资料：[Spring AI ETL Pipeline](https://docs.spring.io/spring-ai/reference/api/etl-pipeline.html) | Chunk 带路径、位置和序号 |
 | 周四 | 生成 Embedding 并写入 Qdrant | 使用稳定文档 ID，先考虑重建策略；重复执行前后比较记录数<br>相关资料：[Qdrant Points](https://qdrant.tech/documentation/concepts/points/) | 能重复构建索引 |
 | 周五 | 实现 TopK 检索 | 暂时不生成答案，只观察召回片段和分数，记录漏召回与干扰项<br>相关资料：[Spring AI Vector Databases](https://docs.spring.io/spring-ai/reference/api/vectordbs.html) | 输出片段、来源和分数 |
 | 周六 | 生成带引用回答并加入拒答 | Prompt 明确只能使用上下文；引用由程序关联元数据，不让模型随意编文件名<br>相关资料：[Spring AI RAG](https://docs.spring.io/spring-ai/reference/api/retrieval-augmented-generation.html) | 资料不足时不编造 |
-| 周日 | 使用 5 条问题检查召回 | 固定问题、TopK 和模型配置后再测试，失败项完整保存<br>相关资料：[Stanford IR Book：检索评测](https://nlp.stanford.edu/IR-book/html/htmledition/evaluation-of-ranked-retrieval-results-1.html) | 完成本周提交 |
+| 周日 | 使用 5 条问题检查召回 | 固定问题、TopK 和模型配置后再测试，失败项完整保存；复用现有 CLI/API 暴露一个只读问答任务及人工兜底说明，不新增 UI<br>相关资料：[Stanford IR Book：检索评测](https://nlp.stanford.edu/IR-book/html/htmledition/evaluation-of-ranked-retrieval-results-1.html) | 完成本周提交 |
 
 ### 本周提交
 
@@ -91,7 +91,7 @@
 | 周三 | 增加 `readFile` 与 `searchDocs` | 设计问题分别触发三个工具，也准备一个完全不应调用工具的问题<br>相关资料：[Spring AI Tool Calling](https://docs.spring.io/spring-ai/reference/api/tools.html) | 模型能选择正确工具 |
 | 周四 | DTO、参数校验和错误处理 | 在工具入口校验，不依赖模型自觉；错误信息要可操作但不暴露内部路径<br>相关资料：[Spring AI Schema Validation](https://docs.spring.io/spring-ai/reference/api/structured-output/validation.html) | 非法输入得到稳定错误 |
 | 周五 | 路径规范化和目录白名单 | 测试 `../`、绝对路径、符号链接和编码变体，比较规范化前后路径<br>相关资料：[OWASP Path Traversal](https://owasp.org/www-community/attacks/Path_Traversal) | 无法越界读取 |
-| 周六 | 完成一次多工具任务 | 限制最大工具调用次数，保存每次参数、结果状态和耗时<br>相关资料：[Spring AI Tool Calling](https://docs.spring.io/spring-ai/reference/api/tools.html) | 工具顺序和结果可追踪 |
+| 周六 | 完成一次多工具任务 | 复用同一场景串起用户任务、三个只读工具与结果核对；限制最大工具调用次数，保存每次参数、结果状态和耗时<br>相关资料：[Spring AI Tool Calling](https://docs.spring.io/spring-ai/reference/api/tools.html) | 工具顺序和结果可追踪 |
 | 周日 | 威胁建模和安全复盘 | 从资产、入口、攻击方式和防护四方面整理，不把 Prompt 当安全边界<br>相关资料：[OWASP Threat Modeling](https://owasp.org/www-community/Threat_Modeling) | 完成本周提交 |
 
 ### 本周提交
@@ -117,7 +117,7 @@
 | 周四 | 调用文件与检索工具完成任务 | 只做只读任务，把 Agent 与工具本身的错误分开记录<br>相关资料：[Spring AI Tool Calling](https://docs.spring.io/spring-ai/reference/api/tools.html) | 完成只读分析任务 |
 | 周五 | 构造有预算的上下文并记录步骤 | 上下文工程是选择本次模型调用需要的信息，类比构造请求 DTO；复用日志对象只记 ID、长度和摘要；用普通 Java 裁剪无关历史与长工具结果，保留约束、来源及调用/结果配对；必要信息超预算时明确失败<br>相关资料：[上下文实验与概念边界](../10-job-market-alignment.md#新增验收概念的教学边界) | 对比裁剪前后输入，关键约束不丢失且步骤可复盘 |
 | 周六 | 最大步数、超时、重试和人工中断 | 人为制造循环与工具失败，验证限制真正生效；重试只针对可恢复错误<br>相关资料：[Resilience4j Guide](https://resilience4j.readme.io/docs/getting-started) | Agent 不会无限循环 |
-| 周日 | 完成 README 整理 Agent | 演示一次成功、一次失败和一次超限，按阶段出口条件自检<br>相关资料：[成果与提交标准](../06-deliverable-standards.md) | 完成阶段提交 |
+| 周日 | 完成 README 整理 Agent | 演示一次成功、一次失败和一次超限；让一名目标用户试做同一只读任务，不可得时按预写脚本模拟并标注，记录完成情况、人工纠正/失败与耗时，按阶段出口条件自检<br>相关资料：[成果与提交标准](../06-deliverable-standards.md) | 完成阶段提交 |
 
 ### 本周提交
 
@@ -133,8 +133,13 @@
 
 验收标准：Agent 达到停止条件后不会继续调用模型；失败状态明确；日志中不记录密钥和完整敏感内容。
 
+### 产品证据衔接
+
+第 6–8 周复用当前 RAG、工具与 Agent，形成“提交任务 → 有依据结果 → 核对/人工兜底”的可试用小闭环；保持只读和数据授权边界，不另建生产集成。使用现有 5 条问题和周日复盘，记录一项任务试用即可，模拟和真实记录分开。证据口径见[成果标准](../06-deliverable-standards.md#产品优先的递进证据2026-11-09-修订)。
+
 ## 阶段出口条件
 
+- 有同一场景的可试用入口、任务结果与人工兜底记录；不以小样本证明普遍收益。
 - Spring AI Chat API 支持普通与流式输出。
 - RAG 回答有来源，资料不足时拒答。
 - 三个只读工具有参数与路径安全测试。

@@ -60,7 +60,7 @@
 | 周四 | Tool Calling 协议 | 打印模型提出的工具名、参数和 call ID；明确模型只提出请求，应用负责执行<br>相关资料：[OpenAI Function Calling](https://platform.openai.com/docs/guides/function-calling) | 保存完整工具调用时序 |
 | 周五 | 手写最小 Agent Loop | 加入最大步数、未知工具、参数错误和工具异常；不要使用 Agent 框架<br>相关资料：[OpenAI Function Calling](https://platform.openai.com/docs/guides/function-calling) | 两工具循环可正常停止 |
 | 周六 | 超时、重试、限流和幂等 | 只重试可安全重试的错误，记录退避；用幂等键避免写工具重复副作用<br>相关资料：[RFC 9110：幂等方法](https://www.rfc-editor.org/rfc/rfc9110.html#name-idempotent-methods) | 四类故障测试通过 |
-| 周日 | 对比框架将要隐藏的能力 | 列出模型客户端、Tool Loop、错误处理和观测接口，作为后续框架对比基线<br>相关资料：[成果与提交标准](../06-deliverable-standards.md) | 完成本周提交 |
+| 周日 | 对比框架将要隐藏的能力 | 列出模型客户端、Tool Loop、错误处理和观测接口，作为后续框架对比基线；用熟悉的脱敏只读场景写一页用户、问题、原做法、非目标和成功指标假设<br>相关资料：[成果与提交标准](../06-deliverable-standards.md) | 完成本周提交 |
 
 ### 本周提交
 
@@ -80,7 +80,7 @@
 | 周四 | AI 辅助理解代码仓库 | 要求 AI 先搜索证据再下结论，所有结论回到文件和测试；抽查至少三项<br>相关资料：[Google SRE：Effective Troubleshooting](https://sre.google/sre-book/effective-troubleshooting/) | 形成可核验调用链说明 |
 | 周五 | AI 辅助实现最小变更 | 先写验收测试再让 AI 修改；记录任务约束、AI 建议、人工修正和实际测试耗时，审查额外重构与依赖变化；单次实验不推断普遍提效比例<br>相关资料：[Martin Fowler：Test Pyramid](https://martinfowler.com/articles/practical-test-pyramid.html) | 一个小功能测试通过且个人贡献可追溯 |
 | 周六 | AI 输出审查与安全 | 检查命令、依赖、许可证、敏感信息和越权访问；至少拒绝一条不安全建议<br>相关资料：[OWASP Agentic AI Top 10](https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/) | 审查清单和拒绝记录 |
-| 周日 | 固化可复用协作模板 | 复用本周改动，模板包含目标、上下文、非目标、验收、工具和停止条件；更换一个输入验证模板并保留人工纠错记录<br>相关资料：[成果与提交标准](../06-deliverable-standards.md) | 模板变体有证据，完成本周提交 |
+| 周日 | 固化可复用协作模板 | 复用第 2 周场景与本周改动，模板包含目标、上下文、非目标、验收、工具和停止条件；用正常、无答案/拒绝输入核对假设，更换一个输入验证模板并保留人工纠错记录<br>相关资料：[成果与提交标准](../06-deliverable-standards.md) | 模板变体有证据，完成本周提交 |
 
 ### 本周提交
 
@@ -99,7 +99,7 @@
 | 周三 | 错误契约与失败状态 | 区分可重试、不可重试、业务拒绝、人工介入；错误响应不泄露内部信息<br>相关资料：[RFC 9457：Problem Details](https://www.rfc-editor.org/rfc/rfc9457.html) | 错误类型和映射测试 |
 | 周四 | Trace、架构图和时序图 | 用 traceId 串起请求、模型和工具事件；图中只画已实现边界，并标出信任、数据和控制流<br>相关资料：[OpenTelemetry Traces](https://opentelemetry.io/docs/concepts/signals/traces/) | Trace 能对应到图和代码路径 |
 | 周五 | README 与可复现运行 | 从干净环境按文档执行；记录所有隐式前置条件，不写“自行配置”<br>相关资料：[Make a README](https://www.makeareadme.com/) | 新环境可运行核心示例 |
-| 周六 | 综合小练习 | 将原生模型调用、Tool Loop、测试、Trace 和错误处理组合；保留失败场景<br>相关资料：[Google SRE：Testing for Reliability](https://sre.google/sre-book/testing-reliability/) | 最小 AI 服务闭环可运行 |
+| 周六 | 综合小练习 | 将原生模型调用、Tool Loop、测试、Trace 和错误处理组合；按场景假设核对一个用户任务输入到输出，保留失败场景并标记未验证价值<br>相关资料：[Google SRE：Testing for Reliability](https://sre.google/sre-book/testing-reliability/) | 最小 AI 服务闭环可运行 |
 | 周日 | 阶段复盘和框架学习准备 | 列出哪些能力应交给框架、哪些安全和业务规则必须保留在代码中<br>相关资料：[成果与提交标准](../06-deliverable-standards.md) | 完成阶段提交 |
 
 ### 阶段提交
@@ -110,8 +110,13 @@
 
 最低验收：能解释一次请求的完整生命周期；模型不可用时失败明确；核心逻辑无需真实 API Key 即可测试。
 
+### 产品证据衔接
+
+第 2 周周日建立一页场景假设，第 3 周用同一场景的 Prompt 样例复核，第 4 周将它链接到最小服务的一次成功与失败证据；复用原复盘时间，不另做项目。完整字段、事实/假设区分和补证规则见[成果标准](../06-deliverable-standards.md#产品优先的递进证据2026-11-09-修订)。
+
 ## 阶段出口条件
 
+- 有一页场景假设与最小服务任务证据，能区分可运行与需求/价值已验证。
 - 能解释 LLM 推理、Token、Embedding、采样和上下文的工程影响。
 - 能手写流式模型调用、结构化输出和受控 Tool Loop。
 - 能使用固定数据和指标比较 Prompt 或模型变化。
