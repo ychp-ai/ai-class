@@ -7,7 +7,6 @@ import tempfile
 import unittest
 from pathlib import Path
 
-
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = PROJECT_ROOT / "scripts" / "detect_learning_progress.py"
 INIT_SCRIPT = PROJECT_ROOT / "scripts" / "init_learning_progress.py"
@@ -132,6 +131,9 @@ class ProgressScannerTest(unittest.TestCase):
         )
         (course / "learning-plan" / "06-deliverable-standards.md").write_text(
             "# 成果标准\n", encoding="utf-8"
+        )
+        (course / "learning-plan" / "12-engineering-labs.md").write_text(
+            "# 工程补强实验\n", encoding="utf-8"
         )
         (course / "learning-plan" / "07-instructor-supervision.md").write_text(
             "# 讲师监督\n", encoding="utf-8"
@@ -421,6 +423,17 @@ class ProgressScannerTest(unittest.TestCase):
             after = self.run_scan(repo)["rules_fingerprint"]
 
         self.assertNotEqual(before, after)
+
+    def test_lab_changes_only_affect_course_rules(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.create_repo(root)
+            before = self.run_scan(root)
+            labs = root / "course" / "learning-plan" / "12-engineering-labs.md"
+            labs.write_text("# 实验要求修订", encoding="utf-8")
+            after = self.run_scan(root)
+            self.assertNotEqual(before["rules_fingerprint"], after["rules_fingerprint"])
+            self.assertEqual(before["progress_fingerprint"], after["progress_fingerprint"])
 
     def test_progress_fingerprint_changes_when_current_notes_change(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

@@ -15,4 +15,6 @@
 
 Hermes 默认只加载路由入口和被选中的一种模式，不要在同一次调用中加载 FAST、REVIEW、FULL 三份 Prompt。
 
-2026-11-06 新增 Super-agent 范围传递：默认 `core` 为 32 周，明确选择后 `core+super-agent` 为 40 周。四份 Prompt 均须使用同一 `--include-super-agent` 选项；范围变化升级 FULL。确定性夹具见 `scripts/tests/test_detect_learning_progress.py`；实际模型路由和评分回归尚未验证，当前修订保留草稿状态。
+2026-11-06 新增 Super-agent 范围传递：默认 `core` 为 32 周，明确选择后 `core+super-agent` 为 40 周。四份 Prompt 均须使用同一 `--include-super-agent` 选项；范围变化升级 FULL。确定性夹具见 `scripts/tests/test_detect_learning_progress.py`；2026-12-08 已在本地模型上运行[决策回归](progress-regression.md)，仍有四条不匹配，保留草稿状态。
+
+[回归入口](eval_progress.py)仅用固定的合成数据显式调用本机模型。对照结果、指令摘要和复现命令见回归记录。日常扫描不运行模型评测，路由及评分须经[独立校验](../scripts/README.md#监督决策复核)，不得以模型自述覆盖扫描结果或讲师证据。

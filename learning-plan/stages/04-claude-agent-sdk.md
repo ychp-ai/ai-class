@@ -1,6 +1,6 @@
 # 阶段四：Claude Agent SDK
 
-周期：第 12–13 周，共约 14 小时。
+周期：第 12–13 周，共约 17 小时（含 3 个独立练习日）。
 
 目标：构建能够分析代码、修改文件和运行测试的执行型 Agent，并建立权限、审计和隔离意识。
 
@@ -38,11 +38,13 @@
 | 周二 | 使用 `query()` 和流式消息 | 打印消息类型、工具事件和最终状态；不要把所有消息直接当最终文本处理<br>相关资料：[Claude Agent SDK Streaming](https://code.claude.com/docs/en/agent-sdk/streaming-output) | 打印工具调用和最终结果 |
 | 周三 | 使用 Read、Glob、Grep | 只开放只读工具，要求每个分析结论给出文件路径；观察 Agent 的搜索策略<br>相关资料：[Claude Tools Reference](https://code.claude.com/docs/en/tools-reference) | 输出有文件证据的代码分析 |
 | 周四 | 在练习目录中使用 Edit | 使用专用 Demo 和版本控制；修改前记录基线 Diff，限制允许文件范围<br>相关资料：[Claude Tools Reference](https://code.claude.com/docs/en/tools-reference) | 只修改指定文件 |
-| 周五 | 使用 Bash 运行单元测试 | 只允许明确的测试命令；记录工作目录、命令、退出码和截断后的输出<br>相关资料：[Claude Tools Reference](https://code.claude.com/docs/en/tools-reference) | 保存命令、退出码和结果 |
+| 周五 | 使用 Bash 运行单元测试 | 只允许明确的测试命令；记录工作目录、命令、退出码和截断后的输出。课后另排 R1、R2，冻结用例并用干净副本复验<br>相关资料：[Claude Tools Reference](https://code.claude.com/docs/en/tools-reference) | 保存命令、退出码和结果，记录基线与实际执行用例 |
 | 周六 | Session 恢复和分叉 | 设计两个不同后续方向，验证恢复继续原状态、分叉不污染原会话<br>相关资料：[Claude Agent SDK Sessions](https://code.claude.com/docs/en/agent-sdk/sessions) | 能继续旧任务并创建分支 |
 | 周日 | 完成自动修复 Agent | 使用“修复前失败、最小修改、修复后通过”闭环，人工审查所有文件变化<br>相关资料：[成果与提交标准](../06-deliverable-standards.md) | 完成本周提交 |
 
 ### 本周提交
+
+必交实验 [R1–R2](../12-engineering-labs.md#独立验收器)。冻结测试与运行规则，保存同一基线下原版失败、干净副本修复通过及空补丁失败的独立报告。
 
 建议 Commit：`feat: add claude code repair agent in isolated workspace`
 
@@ -62,13 +64,15 @@
 | --- | --- | --- | --- |
 | 周一 | `allowed_tools`、`disallowed_tools` 和权限模式 | 从默认只读开始逐项增加权限；对每项权限写出任务理由和风险<br>相关资料：[Claude Agent SDK Permissions](https://code.claude.com/docs/en/agent-sdk/permissions) | 实现只读 Plan 模式 |
 | 周二 | `canUseTool` 动态审批 | 审批界面展示工具、完整目标、影响范围和原因；分别测试批准与拒绝<br>相关资料：[Claude Agent SDK Permissions](https://code.claude.com/docs/en/agent-sdk/permissions) | Edit 或 Bash 前可人工决定 |
-| 周三 | PreToolUse Hook | 采用显式规则匹配命令和规范化路径；用危险输入测试，不只测试正常命令<br>相关资料：[Claude Agent SDK Hooks](https://code.claude.com/docs/en/agent-sdk/hooks) | 拦截危险命令和敏感路径 |
+| 周三 | PreToolUse Hook | 采用显式规则匹配命令和规范化路径；用危险输入测试，不只测试正常命令。课后另排 R3，对照合法补丁和四类假通过<br>相关资料：[Claude Agent SDK Hooks](https://code.claude.com/docs/en/agent-sdk/hooks) | 拦截危险命令和敏感路径，保留阻断位置和副作用计数 |
 | 周四 | PostToolUse Hook | 记录关联 ID、工具名、状态、耗时和摘要；对参数与输出做脱敏和长度限制<br>相关资料：[Claude Agent SDK Hooks](https://code.claude.com/docs/en/agent-sdk/hooks) | 记录工具、参数、结果和耗时 |
 | 周五 | 接入自定义工具或 MCP | 选择天气、文档查询等只读工具；先独立调用验证 Schema，再开放给 Agent<br>相关资料：[Claude Agent SDK MCP](https://code.claude.com/docs/en/agent-sdk/mcp) | 使用一个外部只读能力 |
 | 周六 | 使用 Subagent 处理测试或审查 | 选择可独立验收的子任务，限制上下文和权限；比较单 Agent 的成本与效果<br>相关资料：[Claude Subagents](https://code.claude.com/docs/en/subagents) | 主 Agent 汇总子任务结果 |
 | 周日 | 设计沙箱、网络和凭证隔离 | 画清宿主、容器、工作区、代理和凭证边界，运行至少一个真实阻断测试<br>相关资料：[Claude Agent SDK Secure Deployment](https://code.claude.com/docs/en/agent-sdk/secure-deployment) | 完成阶段提交 |
 
 ### 本周提交
+
+必交实验 [R3](../12-engineering-labs.md#独立验收器)。删除测试、跳过用例、越界改动、伪造摘要四类均被阻断，合法修复可通过，受保护测试与报告不可写。
 
 建议 Commit：`feat: enforce claude agent permissions hooks and audit logs`
 
@@ -95,6 +99,7 @@ rm -rf 或等价破坏性命令
 
 ## 阶段出口条件
 
+- 验收器从可信基线独立复验，能识别四类假通过。
 - Agent 能完成“读取 → 分析 → 修改 → 测试 → 汇总”闭环。
 - 只读分析不需要开放 Edit 或 Bash 写能力。
 - 敏感工具可以暂停并由人类批准或拒绝。

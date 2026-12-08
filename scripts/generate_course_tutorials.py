@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Generate tutorials for the 32-week core and 8-week reinforcement plan.
 
 Stage documents remain the source of truth for schedule, task, advice and
@@ -12,7 +11,6 @@ import os
 import re
 from dataclasses import dataclass
 from pathlib import Path
-
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 STAGES_DIR = REPO_ROOT / "learning-plan" / "stages"
@@ -655,7 +653,160 @@ CI 步骤：代码测试 → 固定 Eval → 安全/延迟/成本阈值 → 保�
     return "参考资料/文档产出", f"- 主题：{lesson.task}\n- 建议字段：{shape}\n- 示例结论：已按统一口径产出“{lesson.acceptance}”；证据不足的部分标记为假设或未验证。"
 
 
+@dataclass(frozen=True)
+class Experiment:
+    anchor: str
+    question: str
+    setup: str
+    skeleton: str
+    diagnosis: str
+    variation: str
+
+
+EXPERIMENTS = {
+    "使用 Bash 运行单元测试": Experiment(
+        "独立验收器", "为什么 Agent 自报测试通过还需要第二个运行环境？",
+        "在无凭证、无网络的隔离小项目保留满 100 免运费的边界 Bug。先执行白名单测试命令，记录 cwd、退出码和截断摘要。R1、R2 另日复用这次失败。",
+        """def verify(base: str, patch: bytes, required: set[str]) -> dict:
+    # 在独立副本校验路径、应用候选源码、调用受保护的测试入口。
+    raise NotImplementedError
+
+report = verify(base, patch, {"fee99", "fee100", "fee101"})
+assert report["exit_code"] == 0 and report["skipped"] == 0
+assert sorted(report["passed"]) == ["fee100", "fee101", "fee99"]""",
+        "先看实际收集的 ID，再对照入口和测试摘要。退出码为零但少跑一条也拒绝。若空补丁能过，先查副本是否继承了上次修复。",
+        "将免运费边界移到 200，先证明原补丁不能直接作为新证据。"),
+    "PreToolUse Hook": Experiment(
+        "独立验收器", "谁能写测试文件和最终报告？Hook 未被调用时谁负责拒绝？",
+        "把路径策略先作为普通函数测试，再接入 SDK。输入为隔离副本的相对路径与动作，写权限只给 src/fee.py。R3 用一次性副本测试四种假通过。",
+        """from pathlib import Path
+
+def allowed(root: Path, relative: str, action: str) -> bool:
+    # 处理绝对路径、规范化、符号链接和实际允许的动作。
+    raise NotImplementedError
+
+assert not allowed(root, "src/../tests/test_fee.py", "edit")
+assert allowed(root, "src/fee.py", "edit")""",
+        "先观察拒绝后文件摘要，再比对工具调用数。若 Hook 通过而验收器拒绝，查两者看到的真实目标是否一致。另测工作区外指向和脚本间接写入，操作系统边界仍须生效。",
+        "把允许文件替换成指向副本外测试标记的符号链接，只验证拒绝，不读真实文件。"),
+    "跑 Baseline 并人工复核评分": Experiment(
+        "评测稳定性", "首轮刚好成功能代表下次也成功吗？",
+        "先跑完整开发集并独立复核五条。E1、E2 另排两天，用固定开发题和重置后的沙箱复用同一 Runner。每一轮的失败与重试都保留。",
+        """def run_once(case_id: str, trial: int) -> dict:
+    # 重置会话和副本，绑定配置与 Trace，超时也返回失败行。
+    raise NotImplementedError
+
+rows = [run_once(case, i) for case in dev_sample for i in range(3)]
+assert len({(r["case_id"], r["trial"]) for r in rows}) == 9""",
+        "先按题号和轮号查漏行，再核对缓存及随机参数。若模型裁判说成功而工具被拒，回查任务目标、实际副作用和人工标签。",
+        "把一次成功改为超时，手算首次成功率、总成功率和三轮全过比例，再与汇总对照。"),
+    "本地模型、量化与微调边界": Experiment(
+        "本地推理与量化", "同一模型降低精度后，内存、生成速度和正确率会一起改善吗？",
+        "准备同源两档精度制品，逐个加载。固定硬件、模板、并发 1、输出上限和超时。用 T7 优先级抽取与缺字段拒答，冷启动单列，热态每题每档至少 5 次。",
+        """from time import perf_counter
+
+def measure(model: str, case: str) -> dict:
+    start = perf_counter()
+    first = None
+    # 接入有总截止时间的流。只在首个非空文本增量到达时设置 first。
+    # 终态取 eval_count、eval_duration 和实际长度，异常与取消也要保存。
+    raise NotImplementedError
+
+rows = [measure(m, q) for m in variants for q in cases for _ in range(5)]""",
+        "先核是否同时驻留两档，再看加载与预热、缓存和实际生成长度。缺首个文本事件时 TTFT 记 unknown。逐档报峰值内存、吞吐、P95、质量、超时和成本。只有一档时保留未验证项。",
+        "只改上下文长度，两档都重测。解释读入新知识、改变指令和学习稳定行为分别适合什么手段。"),
+    "超时、重试、熔断与 Cache": Experiment(
+        "缓存与路由", "热请求是直接复用了答案，还是仍调用了供应商？",
+        "保留原超时与熔断测试。C1、C2 分日做。先用计数桩和受控时钟验证响应缓存，再关掉它，按供应商限制准备稳定长前缀，单独查看读写 Usage。",
+        """def replay(project: str, user: str, index: str, query: str) -> dict:
+    # 每次先重新鉴权，再记录本次模型调用增量和缓存读写指标。
+    raise NotImplementedError
+
+args = ("A", "U", "K1", "T7")
+assert replay(*args)["calls"] == 1
+assert replay(*args)["calls"] == 0
+revoke("U")
+assert replay(*args)["status"] == "DENIED"
+""".rstrip(),
+        "撤权仍命中先查鉴权次序。前缀未命中依次核长度、前缀字节、有效期和读入 Token。模型仍生成文本时不能算直接复用答案，推理 KV Cache 也不能证明业务命中。",
+        "保持问题相同，只切换 K1 到 K2，比较两层各自应失效的部分。"),
+    "配额、限流与成本预算": Experiment(
+        "缓存与路由", "低单价路线发生重试和转人工后，还能减少完成一项任务的费用吗？",
+        "当天先注入配额耗尽，断言供应商调用为零。C3 另日从同一初始预算比较固定模型和路由，保留失败、重试、降级及人工处置开销。",
+        """def cost_per_success(attempts: list[dict], accepted_ids: set[str]) -> float | None:
+    # 核对价格日期与互斥明细，按验收成功的唯一任务数归一化。
+    raise NotImplementedError
+
+assert cost_per_success([], set()) is None""",
+        "先核唯一成功任务数，再核每次真实调用明细。P95 下降若伴随大量拒绝，需并列失败率和质量。没有价格或模型实测时不作省钱结论。",
+        "让备用模型缺少必要工具能力，验证系统在预算仍充足时也拒绝错误降级。"),
+    "MCP Client/Server 与授权": Experiment(
+        "mcp-版本互操作", "两端各能调用工具，为什么换一个协议版本就可能失败？",
+        "先核 SDK 和传输支持。用本地 HTTP 资源 A、受控授权端和 ticket_lookup(T7) 分别跑 2025-11-25 与 2026-07-28。记录首次方法、声明版本、授权检查和返回 Schema。",
+        """def exchange(client: str, server: str, resource: str) -> dict:
+    # 用隔离端点完成列举与调用，只返回脱敏的观测字段。
+    raise NotImplementedError
+
+for version in ("2025-11-25", "2026-07-28"):
+    assert exchange(version, version, "A")["ticket_status"] == "OPEN"
+    denied = exchange(version, version, "B")  # 持 B 的令牌访问固定资源 A
+    assert denied["rejected"] and denied["handler_calls"] == 0
+    assert not denied["forwarded_upstream_token"]""",
+        "先查旧握手和新版逐请求元数据，再查代理头、受众与签发者。正常请求也要检查下游没有收到上游令牌。没有两端真实往返只能标记解析演练。",
+        "让新版客户端连接旧端点，展示受控兼容或明确拒绝。授权失败不得通过切换版本绕过。"),
+    "重排、权限与检索评测": Experiment(
+        "缓存与路由", "旧答案缓存会不会让新 ACL 失效？",
+        "完成原重排单变量对照，再将第 19 周 C1 的模拟 K1/K2 换成练习知识库的真实索引。预热 K1，发布含不同标记的 K2，再撤销读权限。",
+        """def query_as(user: str, question: str) -> dict:
+    # 采集授权结果、候选 ID、响应引用和模型调用增量。
+    raise NotImplementedError
+
+denied = query_as("revoked-user", "T7")
+assert not denied["candidate_ids"] and not denied["references"]
+assert denied["status"] == "DENIED" and denied["calls"] == 0""",
+        "先查索引指针，再看缓存键与 ACL 版本。旧引用仍在时定位是候选、重排还是应用答案缓存。不能用重排过滤代替授权。",
+        "回滚到 K1，确认当前撤权仍生效。"),
+    "跨会话记忆边界": Experiment(
+        "三次会话的记忆", "怎样证明第三次会话使用的是经确认的新事实？",
+        "用已有数据库和可控时钟。A 确认表格，B 更正为要点列表，C 不传旧对话。M1–M4 另排四天，分别处理写入、纠错、调用对照和失效。",
+        """def context_refs(subject: str, project: str, now: int) -> set[str]:
+    # 在测试适配器捕获送模前引用，覆盖旧摘要和缓存。
+    raise NotImplementedError
+
+assert context_refs("U", "P", 9) == {"v2"}
+assert context_refs("U", "P", 10) == set()  # v2 在 10 到期
+assert context_refs("U", "other", 9) == set()""",
+        "先查确认事件与版本，再看缓存和送模前引用。若关记忆仍答对，排除沿用旧会话、答案缓存或猜测。撤权、删除和到期要从同一快照分开测。",
+        "让旧版本在更正后迟到，换入口再问一次。说明为什么恢复 Checkpoint 无法替代这次验证。"),
+}
+
+
+def experiment_guide(lesson: Lesson) -> str:
+    lab = EXPERIMENTS[lesson.task]
+    return f"""**实验入口与原理问题**
+
+{lab.question}
+
+{lab.setup}具体步骤与计时见[实验手册](../12-engineering-labs.md#{lab.anchor})。
+
+**分级提示与局部骨架**
+
+- H1 先标记第一条与预测不同的观测，保留输入和失败记录。
+- H2 {lab.diagnosis}
+- H3 独立尝试至少 20 分钟后再看以下 Python 测试骨架。自行接入已有实现，补齐依赖、变量和断言。骨架不可直接作为运行证据。
+
+```python
+{lab.skeleton}
+```
+
+- H4 仍阻塞时只请求卡点的完整参考，记录帮助范围并关闭答案重做。
+- 复述与变体请先回答原理问题，再独立完成以下验证。{lab.variation}
+"""
+
+
 def render_reference_answer(lesson: Lesson, guide: WeekGuide, action: str, resource: str) -> str:
+    if lesson.task in EXPERIMENTS:
+        return experiment_guide(lesson)
     artifact_shape = reference_artifact_shape(lesson)
     failure_example = reference_failure_example(lesson)
     resource_name, resource_url = resource_details(resource)
@@ -828,6 +979,8 @@ def render_reinforcement_lesson(week: int, lesson: Lesson, number: int) -> str:
         "H4：仍阻塞时再请求当前小问题的完整参考实现；记录使用范围，"
         "关闭答案后改变一个事件顺序、角色、版本或资源上限重新完成。"
     )
+    if not is_exam and lesson.task in EXPERIMENTS:
+        hints = experiment_guide(lesson)
     return f"""### {lesson.day} · 第 {number} 节：{lesson.task}
 
 **为什么学**
@@ -923,7 +1076,9 @@ def render_index() -> str:
 
 本目录为 32 周主线与 8 周 Super-agent 强化提供逐节教程，共 40 份周教程、280 节每日课程。原主线为 224 节，强化为 56 节；原课程毕业与专项通过分别验收。每节回答为什么学、这是什么、怎么学、怎么验证学会了。
 
-参考答案严格对应“怎么学”的五个步骤：先给预测示例，再定位资料链接中的章节/条目，然后提供对应 Mermaid 图、样例代码或文档模板，最后给出失败注入、交付物和 Teach-back 示例。
+[工程补强实验](../12-engineering-labs.md)在相应节次给出输入、测量骨架和诊断提示。主线另排 8 小时，强化另排 4 小时，选修 9 小时单计。
+
+通用参考答案对应“怎么学”的五个步骤：先给预测示例，再定位资料链接中的章节/条目，然后提供对应 Mermaid 图、样例代码或文档模板，最后给出失败注入、交付物和 Teach-back 示例。
 
 强化课程使用任务专属的原理问题、失败场景和 H1→H4 提示；不预给阶段考试的实现答案。先独立尝试，再按阻塞程度请求局部示例或完整参考。专项项目、固定评测与进入条件见[强化课程设计](../11-super-agent-reinforcement.md)。
 

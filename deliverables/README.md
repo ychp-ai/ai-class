@@ -16,6 +16,8 @@ python3 scripts/init_learning_progress.py \
 
 周提交标准见[成果与提交标准](../learning-plan/06-deliverable-standards.md)。
 
+新增必修实验随第 12、13、15、19、20、36 周验收。选修可在个人仓库对应成果下另记版本、样例、对照、失败与结论，详见[实验与补证](../learning-plan/06-deliverable-standards.md#工程实验与补证)。
+
 ## 课程周要求索引
 
 | 周次 | 主题 | 目录 |

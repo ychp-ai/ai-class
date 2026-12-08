@@ -4,10 +4,10 @@
 
 ```yaml
 name: learning-progress-detector-full
-version: 3.1.0
+version: 3.2.0
 status: draft
-updated: 2026-11-06
-audit_status: pending_model_regression
+updated: 2026-12-08
+audit_status: local_decision_regression_only
 last_audit: 2026-09-02
 model_target:
   - Hermes Agent
@@ -63,7 +63,7 @@ owner: repository-maintainer
 三、按需读取语义证据
 
 1. 首次拉取、`rules_fingerprint` 变化或进入阶段考试时，读取课程仓库的 AGENTS.md、成果标准、讲师监督规范和当前阶段文档。
-2. 始终读取个人仓库中脚本返回的当前周 README。
+2. 有当前周时读取其 README。current_week=null 时只核对所选范围的出口证据和学习债务。缺少考试证据时转 STAGE_EXAM，不得直接维护。
 3. 只读取个人仓库当前周 README 明确链接的成果文件，以及存在时的 `notes/week-XX.md`。
 4. `out_of_order_progress` 非空时，只读取对应周 README，不展开其全部成果，除非需要解释冲突。
 5. 不读取无关阶段、生成目录、依赖目录、二进制文件、完整日志或所有历史成果。
@@ -99,6 +99,8 @@ PASSED 必须是严格状态。以下任一情况存在时不得判定 PASSED：
 - 没有失败、边界、安全或降级案例。
 - 本周要求阶段出口，但没有阶段考试或出口验收证据。
 - 真实环境未验证，却把 Stub/Fake 结果描述成生产验证。
+
+旧版通过记录沿用原结论。规则升级时对照成果标准与所涉当周实验，将新增缺项列入 learning_debt，标明来源、补救、影响和复查日期，交 REVIEW 补证。没有全范围出口复核不得进入维护。INCONSISTENT 对应 REPAIR_EVIDENCE，BLOCKED 对应 RESOLVE_BLOCKER。
 
 六、当前周识别算法
 
@@ -307,4 +309,8 @@ current_action.type=WEEKLY_REVIEW
 
 ## 2026-11-06 范围扩展验证
 
-本版本新增 32/40 周范围传递，状态为草稿；旧版本审查不代表本次已审查。回归使用 `scripts/tests/test_detect_learning_progress.py` 的固定合成状态夹具与范围边界案例，检查扫描器输出；运行结果见脚本验证记录。尚未进行真实 Hermes/LLM 模式选择和评分回归，不能据此发布或自动替换外部已部署 Prompt。
+当时仅完成扫描器回归，旧审查不覆盖本次修订。
+
+## 2026-12-08 决策回归
+
+固定合成集、模型版本、逐项结果和局限见[监督回归记录](progress-regression.md)。保持草稿，不自动部署到 Hermes。

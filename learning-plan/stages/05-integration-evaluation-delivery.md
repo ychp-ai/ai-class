@@ -1,6 +1,6 @@
 # 阶段五：组合、评测与首个 AI 应用
 
-周期：第 14–16 周，共约 21 小时。
+周期：第 14–16 周，共约 23 小时（含 2 个独立练习日）。
 
 目标：将 Java RAG 服务、LangChain/LangGraph 工作流和 Claude Agent 执行层组合成可测量、可审计、可复现的首个 AI 应用，为后续平台化提取稳定能力和运行基线。
 
@@ -83,7 +83,7 @@ class ExecutionResult(BaseModel):
 | 周二 | 准备 20 条 RAG 问题并固定划分 | 复用已有问题与文档，在看结果前标预期来源、答案或拒答规则；分开发集 15 条、留出集 5 条，两组均含无答案及干扰样例；冻结 ID 和版本<br>相关资料：[LangSmith Evaluation Concepts](https://docs.langchain.com/langsmith/evaluation-concepts) | 20 条数据有来源、评分和不可随意变动的划分 |
 | 周三 | 准备 10 条 Agent 任务 | 每题包含初始工作区、允许副作用、预期工具/参数约束与验收命令；分开发集 7 条、留出集 3 条，合计覆盖只读、修改、失败和拒绝<br>相关资料：[LangSmith Evaluation Concepts](https://docs.langchain.com/langsmith/evaluation-concepts) | 10 条任务有执行断言和固定划分 |
 | 周四 | 统一 Trace、日志和成本字段 | 使用同一任务 ID 贯穿服务；日志字段稳定，敏感内容脱敏且大输出截断<br>相关资料：[OpenTelemetry Semantic Conventions](https://opentelemetry.io/docs/specs/semconv/) | Java/Python 关联同一任务 |
-| 周五 | 跑 Baseline 并人工复核评分 | 冻结模型、Prompt、数据和评分规则；先在开发集运行，保留超时与失败；复核五条覆盖正确、错误、拒答、工具失败及评分存疑的样例，记录评分分歧；模型裁判不能替代代码断言<br>相关资料：[评分可信度与复核方法](../10-job-market-alignment.md#评分可信度第-15-周) | Baseline、五条复核与裁判/规则版本 |
+| 周五 | 跑 Baseline 并人工复核评分 | 冻结模型、Prompt、数据和评分规则；先在开发集运行，保留超时与失败；复核五条覆盖正确、错误、拒答、工具失败及评分存疑的样例，记录评分分歧；模型裁判不能替代代码断言。周六前另排 E1、E2，复用开发样例检查波动<br>相关资料：[评分可信度与复核方法](../10-job-market-alignment.md#评分可信度第-15-周) | Baseline、五条复核与裁判/规则版本，保留逐轮结果与分歧依据 |
 | 周六 | 只调整一个主要变量并复测 | 仅用开发集选一次改动；在固定留出集上比较改动前后，不看结果逐题调参；如改评分规则，两版本同口径重跑；无提升也报告原因<br>相关资料：[LangSmith Evaluation Concepts](https://docs.langchain.com/langsmith/evaluation-concepts) | 开发/留出对照、失败保留且结论可解释 |
 | 周日 | 分析失败并形成报告 | 按检索、生成、工具、流程、环境分类；选已有一例，绑定 Case/Run/Trace 与版本，保存最小脱敏输入、复现命令及预期/实际；Fake 回放与真实模型重跑分开记录，不重放真实副作用<br>相关资料：[失败最小复现与边界](../10-job-market-alignment.md#实验解释与实现边界) | 一例最小复现、定位依据及下一步，完成周提交 |
 
@@ -94,6 +94,8 @@ class ExecutionResult(BaseModel):
 - 工程：P50/P95 延迟、Token、成本、平均步骤和工具失败率。
 
 ### 本周提交
+
+必交实验 [E1–E2](../12-engineering-labs.md#评测稳定性)。开发集预选三题各跑三轮，逐次保留失败与成本，核对首次、平均、重复失败及裁判分歧，冻结后再验留出集。
 
 建议 Commit：`test: add rag and agent evaluation baseline`
 
@@ -139,6 +141,7 @@ class ExecutionResult(BaseModel):
 
 ## 阶段出口条件
 
+- 能用逐题重复结果解释波动与裁判分歧，留出集未参与调参。
 - Java API 与 Python Worker 能端到端通信。
 - LangGraph 明确控制哪些任务只读、需审批或拒绝。
 - Claude Agent 只在隔离工作区执行。

@@ -4,11 +4,14 @@
 
 ## 应链接的成果
 
+- [ ] [R3](../../learning-plan/12-engineering-labs.md#独立验收器)，删除测试、跳过用例、越界改动、伪造摘要四类均被阻断，合法修复可通过，受保护测试与报告不可写。
 - [ ] 默认只读、审批写入和拒绝配置。
 - [ ] PreToolUse 危险操作拦截器。
 - [ ] PostToolUse 脱敏审计日志。
 - [ ] 自定义工具或 MCP 示例。
 - [ ] Subagent 示例和 `docs/claude-agent-security.md`。
+
+选修通过后另附 [Skill 对照](../../learning-plan/12-engineering-labs.md#选修一按需加载-skill)的加载记录、来源、脚本阻断与回滚，不计必修。
 
 ## 验收记录
 

@@ -1,6 +1,6 @@
 # 阶段六：AI 平台核心
 
-周期：第 17–20 周，共约 28 小时。
+周期：第 17–20 周，共约 31 小时（含 3 个独立练习日）。
 
 目标：把前 16 周的单应用能力演进为可管理的平台控制面，完成平台边界、Agent 注册与版本、模型网关、工具/MCP 和知识库管理。
 
@@ -80,13 +80,15 @@
 | --- | --- | --- | --- |
 | 周一 | Provider 与 Model Alias | 业务和 Agent 引用平台别名，不直接散落供应商模型名；凭证只存 Secret 引用<br>相关资料：[Spring AI ChatClient](https://docs.spring.io/spring-ai/reference/api/chatclient.html) | 可切换别名映射 |
 | 周二 | 统一请求、响应与错误 | 统一 Usage、FinishReason、ToolCall 和流式事件；保留供应商扩展字段的边界<br>相关资料：[OpenAI API Quickstart](https://platform.openai.com/docs/quickstart) | 两个 Provider 适配同一接口 |
-| 周三 | 本地模型、量化与微调边界 | 运行一个本地开源模型并记录内存/显存、吞吐和量化影响；写清 RAG、Prompt 与 LoRA/PEFT 的选择条件<br>相关资料：[Hugging Face Quantization](https://huggingface.co/docs/transformers/main/en/quantization/overview) | 本地推理实验和选型 ADR |
-| 周四 | 超时、重试、熔断与 Cache | 重试只覆盖安全错误；Cache Key 包含模型、Prompt、Tool Schema 和参数，敏感内容不跨项目复用<br>相关资料：[Resilience4j Guide](https://resilience4j.readme.io/docs/getting-started) | 故障与 Cache 隔离测试 |
+| 周三 | 本地模型、量化与微调边界 | 运行一个本地开源模型并记录内存/显存、吞吐和量化影响；写清 RAG、Prompt 与 LoRA/PEFT 的选择条件。按 Q 对比同源两档精度，固定模板、并发和输入<br>相关资料：[Hugging Face Quantization](https://huggingface.co/docs/transformers/main/en/quantization/overview) | 本地推理实验和选型 ADR，保留两档原始测量摘要 |
+| 周四 | 超时、重试、熔断与 Cache | 重试只覆盖安全错误；Cache Key 包含模型、Prompt、Tool Schema 和参数，敏感内容不跨项目复用。课后另排 C1、C2，分开测响应和前缀缓存<br>相关资料：[Resilience4j Guide](https://resilience4j.readme.io/docs/getting-started) | 故障与 Cache 隔离测试，分别给出命中证据 |
 | 周五 | 路由与 Fallback | 按能力、成本、延迟和数据策略路由；Fallback 前确认 Schema、上下文和工具能力兼容<br>相关资料：[Google SRE：Handling Overload](https://sre.google/sre-book/handling-overload/) | 主模型失败可受控降级 |
-| 周六 | 配额、限流与成本预算 | 同时设置请求、Token、并发和单次预算；超额返回明确业务错误<br>相关资料：[RFC 9333：RateLimit 字段](https://www.rfc-editor.org/rfc/rfc9333.html) | 超限请求不会调用模型 |
+| 周六 | 配额、限流与成本预算 | 同时设置请求、Token、并发和单次预算；超额返回明确业务错误。课后另排 C3，比较固定模型和受控路由<br>相关资料：[RFC 9333：RateLimit 字段](https://www.rfc-editor.org/rfc/rfc9333.html) | 超限请求不会调用模型，保留失败与重试开销 |
 | 周日 | 基准与路由报告 | 复用本周实验，固定任务、输入/输出长度、硬件、并发、模型与量化版本，比较质量、首 Token 延迟、P95 总延迟、Token 和成本；本地成本单列假设，不按零元；补 RAG/Prompt/微调选型理由，不把选型等同训练经验；复用本周测试回填一条应用问题—平台能力—回放结果映射<br>相关资料：[vLLM 服务基准指标](https://docs.vllm.ai/en/stable/cli/bench/serve/) | 可复核基准与选型 ADR，完成本周提交 |
 
 ### 本周提交
+
+必交实验 [Q](../12-engineering-labs.md#本地推理与量化)、[C1–C3](../12-engineering-labs.md#缓存与路由)。同源两档量化实测，应用与前缀缓存分别验证冷暖、版本失效与撤权，说明 KV 边界，对照固定模型和路由的质量、延迟及每成功任务完整成本。
 
 建议 Commit：`feat: implement governed model gateway with routing`
 
@@ -100,13 +102,15 @@
 | --- | --- | --- | --- |
 | 周一 | Tool Registry 与版本 | Schema、风险级别、Owner、权限和版本都必填；同名工具不可悄悄换语义<br>相关资料：[MCP Tools](https://modelcontextprotocol.io/specification/2025-11-25/server/tools) | 工具注册和版本 API |
 | 周二 | Tool Credential 与权限 | 凭证使用引用，运行时按 Project、Agent、用户和 Scope 求交集<br>相关资料：[MCP Authorization](https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization) | 无授权工具无法注入 |
-| 周三 | MCP Client/Server 与授权 | 同时做最小 Server 和 Client；HTTP 方式验证资源绑定，stdio 不套用 HTTP OAuth<br>相关资料：[MCP 2025-11-25 Specification](https://modelcontextprotocol.io/specification/2025-11-25) | MCP 往返与拒绝案例 |
+| 周三 | MCP Client/Server 与授权 | 同时做最小 Server 和 Client；HTTP 方式验证资源绑定，stdio 不套用 HTTP OAuth。按 P 比较 2025-11-25 与 2026-07-28 的实连和拒绝路径<br>相关资料：[MCP 2025-11-25 Specification](https://modelcontextprotocol.io/specification/2025-11-25) | MCP 往返与拒绝案例，版本矩阵、错资源与禁止透传断言 |
 | 周四 | 动态工具发现与上下文预算 | 复用第 8 周构造器，先按任务筛选已有工具再加载；区分会话状态、跨会话记忆和审计日志；对历史、工具结果、检索片段设预算，验证 Project/session 隔离及历史清理，不新增记忆数据库<br>相关资料：[LangChain Context Engineering](https://docs.langchain.com/oss/python/langchain/context-engineering) | Token/质量对比、隔离与清理测试 |
 | 周五 | Knowledge Base 控制面 | 管理数据源、Chunk、Embedding、索引版本和状态；重建索引不覆盖线上版本<br>相关资料：[Spring AI ETL Pipeline](https://docs.spring.io/spring-ai/reference/api/etl-pipeline.html) | 索引版本可切换 |
-| 周六 | 重排、权限与检索评测 | 复用第 10 周混合检索，在同一固定数据上只改变是否重排；重排只能排序已有候选，不能补回漏召回；ACL 在候选返回前生效，比较 Recall@K、MRR、答案质量和延迟；Query Rewrite 另作可选实验<br>相关资料：[Qdrant Hybrid Queries](https://qdrant.tech/documentation/search/hybrid-queries/) | 重排收益或退化可解释，越权文档不进入候选 |
+| 周六 | 重排、权限与检索评测 | 复用第 10 周混合检索，在同一固定数据上只改变是否重排；重排只能排序已有候选，不能补回漏召回；ACL 在候选返回前生效，比较 Recall@K、MRR、答案质量和延迟；Query Rewrite 另作可选实验。用真实索引切换和撤权事件复验 C1<br>相关资料：[Qdrant Hybrid Queries](https://qdrant.tech/documentation/search/hybrid-queries/) | 重排收益或退化可解释，越权文档不进入候选，旧响应不会绕过新 ACL |
 | 周日 | 平台核心端到端验收 | 发布一个同时使用模型、工具和知识库的 Agent，记录每项依赖版本；复用本周测试回填一条应用问题—平台能力—回放结果映射<br>相关资料：[成果与提交标准](../06-deliverable-standards.md) | 完成阶段提交 |
 
 ### 阶段提交
+
+必交实验 [P](../12-engineering-labs.md#mcp-版本互操作)。提交两端 SDK 支持矩阵、旧新双版本实际往返与混用结果、资源与签发者拒绝、禁止透传和回滚复测，并在实际索引与 ACL 上复验 C1。
 
 建议 Commit：`feat: complete platform tool mcp and knowledge registries`
 
@@ -116,6 +120,7 @@
 
 ## 阶段出口条件
 
+- 缓存隔离与路由对照、MCP 双版本往返及拒绝回归均有实测证据。
 - 平台控制面能够管理 Agent、模型、工具/MCP 和知识库。
 - 所有可运行配置都有不可变版本和发布记录。
 - 至少支持 Project 级资源隔离和基础 RBAC。
@@ -123,6 +128,6 @@
 - Agent 运行可以追溯到模型、Prompt、工具和索引的具体版本。
 - 检索和模型选型有固定条件的对照；上下文和会话不跨 Project 混用，必要信息超预算明确失败。
 
-官方资料：[Spring AI Tool Calling](https://docs.spring.io/spring-ai/reference/api/tools.html)、[Hugging Face PEFT/LoRA](https://huggingface.co/docs/peft/main/conceptual_guides/lora)、[MCP Specification](https://modelcontextprotocol.io/specification/2025-11-25)、[MCP Authorization](https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization)。本课程以 `2025-11-25` 稳定版为实现和验收基线；[2026-07-28 RC](https://blog.modelcontextprotocol.io/posts/2026-07-28-release-candidate/) 仅用于了解下一版变化。
+官方资料：[Spring AI Tool Calling](https://docs.spring.io/spring-ai/reference/api/tools.html)、[Hugging Face PEFT/LoRA](https://huggingface.co/docs/peft/main/conceptual_guides/lora)、[MCP Specification](https://modelcontextprotocol.io/specification/2025-11-25)、[MCP Authorization](https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization)。保留 `2025-11-25` 兼容基线，并按 [2026-07-28 正式版](https://blog.modelcontextprotocol.io/posts/2026-07-28/)做最小互操作测试。
 
 下一阶段：[工作流与平台治理](07-workflow-governance.md)

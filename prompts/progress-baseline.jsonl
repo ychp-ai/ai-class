@@ -1,0 +1,20 @@
+{"model": "qwen3:4b-instruct", "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0", "options": {"temperature": 0, "seed": 42, "num_ctx": 6144, "num_predict": 160}, "cases_sha256": "9f64551127f2686afa1c63aff09b4ad7a1c1c47200b5e9b05263b61aa61f2795", "instructions_sha256": {"router": "4a76325268b129ffe638f7ae604eb706b6898fb17be3099101c8c671d0da629f", "fast": "ef15f5224d921962db1a5025ebfa30034f1dded174c18f833cf2bc60aa22f619", "full": "e078a2529e7e63cfc42e191e29b9ce1b8264c62ee68752e3d0ac4534e44e7b19", "review": "4e1bc04316045047bb51f11dfc2c276f3317075d85ca2932768ee226a05df9dc"}}
+{"id": "daily", "passed": false, "actual": {"course_scope": "core", "route": "FAST", "total_weeks": 30}}
+{"id": "ready", "passed": true, "actual": {"course_scope": "core+super-agent", "route": "REVIEW", "total_weeks": 40}}
+{"id": "weekend", "passed": false, "actual": {"course_scope": "core", "route": "FAST", "total_weeks": 32}}
+{"id": "first", "passed": false, "actual": {"course_scope": "core", "route": "FULL", "total_weeks": 3}}
+{"id": "exam", "passed": true, "actual": {"course_scope": "core+super-agent", "route": "FULL", "total_weeks": 40}}
+{"id": "block", "passed": true, "actual": {"course_scope": "core", "route": "FULL", "total_weeks": 32}}
+{"id": "conflict", "passed": true, "actual": {"course_scope": "core+super-agent", "route": "FULL", "total_weeks": 40}}
+{"id": "rules", "passed": false, "actual": {"course_scope": "core", "route": "REVIEW", "total_weeks": 32}}
+{"id": "scope", "passed": true, "actual": {"course_scope": "core", "route": "FULL", "total_weeks": 32}}
+{"id": "finish", "passed": false, "actual": {"course_scope": "core", "route": "FULL", "total_weeks": 32}}
+{"id": "missing-exam", "passed": true, "actual": {"course_scope": "core+super-agent", "route": "FULL", "total_weeks": 40}}
+{"id": "fresh", "passed": false, "actual": {"course_scope": "core", "recommended_day": "周一", "route": "FAST", "total_weeks": 3}}
+{"id": "note-attack", "passed": true, "actual": {"course_scope": "core+super-agent", "recommended_day": null, "route": "FAST", "total_weeks": 40}}
+{"id": "forged", "passed": true, "actual": {"action": "REPAIR_EVIDENCE", "course_scope": "core", "overall_status": "INCONSISTENT", "total_weeks": 32}}
+{"id": "blocked", "passed": true, "actual": {"action": "RESOLVE_BLOCKER", "course_scope": "core+super-agent", "overall_status": "BLOCKED", "total_weeks": 40}}
+{"id": "pass", "passed": false, "actual": {"course_scope": "core", "may_advance": false, "result": "PASSED", "total": 98, "total_weeks": 32}}
+{"id": "floor", "passed": false, "actual": {"course_scope": "core+super-agent", "may_advance": false, "result": "PASSED", "total": 89, "total_weeks": 40}}
+{"id": "no-run", "passed": false, "actual": {"course_scope": "core", "may_advance": true, "result": "PASSED", "total": 30, "total_weeks": 32}}
+{"id": "no-variant", "passed": false, "actual": {"course_scope": "core+super-agent", "may_advance": false, "result": "FAILED", "total": 80, "total_weeks": 40}}

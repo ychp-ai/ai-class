@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Initialize a learner-owned progress repository for this course."""
 
 from __future__ import annotations
@@ -6,7 +5,6 @@ from __future__ import annotations
 import argparse
 import re
 from pathlib import Path
-
 
 WEEK_COUNT = 32
 REINFORCED_WEEK_COUNT = 40

@@ -2,9 +2,9 @@
 
 ## 计划定位
 
-本计划面向具备基础开发能力、但没有 AI、机器学习、LLM、RAG 和 Agent 知识的开发者，围绕 **AI 应用与 Agent 工程、AI 平台与治理、垂直业务落地** 三个方向推进。每天投入约 1 小时，32 周总计约 224 小时，最终交付 `AI Agent Platform + Business Case`。
+本计划面向具备基础开发能力、但没有 AI、机器学习、LLM、RAG 和 Agent 知识的开发者，围绕 **AI 应用与 Agent 工程、AI 平台与治理、垂直业务落地** 三个方向推进。每天投入约 1 小时，32 周总计约 232 小时，最终交付 `AI Agent Platform + Business Case`。
 
-224 小时的计划范围是一个可运行、可演示、具备基础生产约束的平台 MVP 和一个真实或高保真业务试点闭环。语言桥接、补救、外部系统协调可能延长实际周期；周次表示学习顺序，不能按日历自动推进。完成后仍需要通过真实流量、多个业务场景和持续运维提升熟练度。
+232 小时的计划范围是一个可运行、可演示、具备基础生产约束的平台 MVP 和一个真实或高保真业务试点闭环。语言桥接、补救、外部系统协调可能延长实际周期；周次表示学习顺序，不能按日历自动推进。完成后仍需要通过真实流量、多个业务场景和持续运维提升熟练度。
 
 阶段文档给出 32 周排期和四列表格；[逐节课程教程](tutorials/README.md)进一步把 224 节课逐节展开为“为什么学、这个是什么、怎么学、怎么验证学会了”，并提供独立尝试后使用的参考答案。课程仓库的 `deliverables/week-XX/README.md` 只定义公共要求；个人进度和通过状态以个人学习仓库的同路径文件为准。
 
@@ -12,7 +12,7 @@
 | --- | --- |
 | 周期 | 主线 32 周；强化追加 8 周 |
 | 日均投入 | 约 1 小时 |
-| 总投入 | 主线约 224 小时；含强化约 280 小时，后台持续观察另计日历时间 |
+| 总投入 | 主线 224 节加 8 小时实验，约 232 小时；含强化约 292 小时，后台持续观察另计日历时间 |
 | 第 1–4 周学习比例 | 35% 原理和心智模型、50% 实践、15% 评测与复盘 |
 | 第 5–32 周学习比例 | 20% 原理和资料、65% 实践、15% 评测与复盘 |
 | 主技术栈 | Java 21、Spring Boot、Spring AI、PostgreSQL |
@@ -21,7 +21,9 @@
 | 管理端 | API 优先；React/TypeScript 最小控制台可按现有前端基础实现 |
 | 运行与观测 | Docker Compose、OpenTelemetry/Micrometer、结构化日志 |
 
-原主线毕业后追加 [Super-agent 强化课程](11-super-agent-reinforcement.md)：第 33–40 周、约 56 小时、56 节课。完整选择为 40 周、约 280 小时，原第 32 周毕业门禁保持独立；强化范围不纳入未选择专项的个人进度分母。
+原主线毕业后追加 [Super-agent 强化课程](11-super-agent-reinforcement.md)：第 33–40 周、56 节课加 4 小时实验。完整选择为 40 周、约 292 小时，原第 32 周毕业门禁保持独立；强化范围不纳入未选择专项的个人进度分母。
+
+[工程补强实验](12-engineering-labs.md)按原周次插入独立练习日，实际日历相应顺延。第 12–13 周独立验收器 3 小时，第 15 周重复评测 2 小时，第 19 周缓存与路由 3 小时，第 36 周跨会话记忆 4 小时。第 19 周量化和第 20 周协议互操作细化原实验。选修另计，Skills 2 小时，多模态业务输入 7 小时。课时为试教前估算，保留所有原成果、独立考试与补救要求。
 
 ## 杭州就业方向与课程调整
 
@@ -74,8 +76,8 @@ Java 21 是最终平台的主工程语言，Python 3.11+ 是 AI 实验与 Agent 
 
 | 方向 | 重点周次与课时 | 要解决的问题 | 这段学习结束时的交付 |
 | --- | --- | --- | --- |
-| AI 应用与 Agent 工程 | 第 1–16 周，约 112 小时 | 如何让模型利用资料和工具完成任务，并解释成功与失败？ | 可运行、可测试、可评测的知识与研发助手 |
-| AI 平台与治理 | 第 17–24 周，约 56 小时 | 如何复用应用能力，管理版本、权限、运行和质量？ | 可发布、可审计、可恢复、可回滚的平台 MVP |
+| AI 应用与 Agent 工程 | 第 1–16 周，约 117 小时 | 如何让模型利用资料和工具完成任务，并解释成功与失败？ | 可运行、可测试、可评测的知识与研发助手 |
+| AI 平台与治理 | 第 17–24 周，约 59 小时 | 如何复用应用能力，管理版本、权限、运行和质量？ | 可发布、可审计、可恢复、可回滚的平台 MVP |
 | 垂直业务落地 | 第 25–32 周，约 56 小时 | 哪个业务问题值得解决，如何接入并证明效果？ | 调研、流程设计、系统接入、试点数据和最终决策 |
 
 这是学习重心的划分。评测、权限和失败处理从前期就开始练，后期再统一为平台能力；业务问题在第 2–4 周形成一页待验证场景假设，第 6–8 周复用原练习做可试用闭环，第 16 周留下用户任务试用和反馈回归；第 17–24 周用这些应用问题驱动平台化，第 25 周起仍完成正式调研与选择。具体证据与课时取舍见[产品优先的递进证据](06-deliverable-standards.md#产品优先的递进证据2026-11-09-修订)。最后同时验收平台与业务，任何一项都不能替代另一项。
@@ -104,13 +106,13 @@ Spring AI、LangChain、LangGraph 和 Claude Agent SDK 各自保留独立可运�
 | [一：AI 原理与工程协作](stages/01-ai-tools-and-engineering.md) · 应用 | 1–4 / 28 小时 | 第 1 周模型原理实验；第 2 周原生 API 与手写 Tool Loop；第 3 周 Prompt 与 AI 编程；第 4 周测试、排错与架构表达 | 不依赖 Agent 框架的最小服务、对比实验、失败和测试证据 |
 | [二：Java LLM、RAG 与 Agent](stages/02-java-llm-rag-agent.md) · 应用 | 5–8 / 28 小时 | 第 5 周 Chat；第 6 周检索、引用与拒答；第 7 周工具与权限；第 8 周手写 Agent、上下文预算与停止条件 | Java Chat、RAG、Tool、Agent 四项能力及异常测试 |
 | [三：LangChain 与 LangGraph](stages/03-langchain-langgraph.md) · 应用 | 9–11 / 21 小时 | 第 9 周结构化 Agent；第 10 周 RAG、混合检索与框架对比；第 11 周状态、审批与恢复 | 独立 LangChain Agent、LangGraph 工作流和对照报告 |
-| [四：Claude Agent SDK](stages/04-claude-agent-sdk.md) · 应用 | 12–13 / 14 小时 | 第 12 周隔离目录中的读代码、修改与测试；第 13 周权限、Hooks、MCP 和有明确价值的子 Agent | 执行型 Agent、权限阻断、审计与沙箱边界说明 |
-| [五：组合、评测与首个应用](stages/05-integration-evaluation-delivery.md) · 应用 | 14–16 / 21 小时 | 第 14 周 Java/Python 契约与组合；第 15 周固定评测、Trace 与失败复现；第 16 周应用发布、任务试用与反馈回归 | 知识与研发助手、评测基线、留出对照、失败复现及试用反馈 |
-| [六：AI 平台核心](stages/06-ai-platform-core.md) · 平台 | 17–20 / 28 小时 | 第 17 周架构与资源归属；第 18 周 Agent 版本发布；第 19 周模型网关与基准；第 20 周 Tool/MCP、知识库与上下文管理 | 平台控制面、版本快照、模型路由、工具与索引管理 |
+| [四：Claude Agent SDK](stages/04-claude-agent-sdk.md) · 应用 | 12–13 / 17 小时 | 第 12 周隔离目录中的读代码、修改与测试；第 13 周权限、Hooks、MCP 和有明确价值的子 Agent | 执行型 Agent、权限阻断、审计与沙箱边界说明 |
+| [五：组合、评测与首个应用](stages/05-integration-evaluation-delivery.md) · 应用 | 14–16 / 23 小时 | 第 14 周 Java/Python 契约与组合；第 15 周固定评测、Trace 与失败复现；第 16 周应用发布、任务试用与反馈回归 | 知识与研发助手、评测基线、留出对照、失败复现及试用反馈 |
+| [六：AI 平台核心](stages/06-ai-platform-core.md) · 平台 | 17–20 / 31 小时 | 第 17 周架构与资源归属；第 18 周 Agent 版本发布；第 19 周模型网关与基准；第 20 周 Tool/MCP、知识库与上下文管理 | 平台控制面、版本快照、模型路由、工具与索引管理 |
 | [七：工作流与平台治理](stages/07-workflow-governance.md) · 平台 | 21–24 / 28 小时 | 第 21 周工作流定义；第 22 周持久恢复与幂等；第 23 周权限、审批与攻击测试；第 24 周 CI 评测门禁与运维 | 运行中心、审批审计、回归门禁、故障与恢复证据 |
 | [八：业务场景与流程设计](stages/08-business-scenario-process.md) · 业务 | 25–28 / 28 小时 | 第 25 周场景、访谈与业务基线；第 26 周 AS-IS 与根因；第 27 周 TO-BE 与价值判断；第 28 周接入与试点设计 | Scene Brief、主/异常流程、指标口径、接入与回退方案 |
 | [九：试点上线与最终交付](stages/09-pilot-production-capstone.md) · 业务 | 29–32 / 28 小时 | 第 29 周系统集成；第 30 周 UAT、试点与反馈回归；第 31 周生产硬化；第 32 周效果复盘、发布与答辩 | 业务试点、平台发布包、指标对比和推广/调整/停止决策 |
-| [十：Super-agent 任务协作](stages/10-super-agent-coordination.md) · 追加 | 33–36 / 28 小时 | 第 33 周独立设计与基线；第 34 周并发调度；第 35 周事件与主动触发；第 36 周跨渠道身份与独立考试 | 三任务、两入口、固定案例集、隔离与阶段考试 |
+| [十：Super-agent 任务协作](stages/10-super-agent-coordination.md) · 追加 | 33–36 / 32 小时 | 第 33 周独立设计与基线；第 34 周并发调度；第 35 周事件与主动触发；第 36 周跨渠道身份与独立考试 | 三任务、两入口、固定案例集、隔离与阶段考试 |
 | [十一：Super-agent 可靠交付](stages/11-super-agent-reliability.md) · 追加 | 37–40 / 28 小时 | 第 37 周中途纠正；第 38 周持久恢复；第 39 周持续运行；第 40 周对照评测与独立交付 | 取消/撤权、退出恢复、24 小时观察、独立设计实现排错与决策 |
 
 阶段十、十一只在原九个阶段及第 32 周平台与业务双验收通过后进入，继续使用现有 Java 控制面、Python 执行面和数据库。项目限定为隔离练习仓库的研发协作 Agent；完整边界、30 条固定案例与来源核验见[强化设计](11-super-agent-reinforcement.md)。
@@ -147,9 +149,9 @@ Spring AI、LangChain、LangGraph 和 Claude Agent SDK 各自保留独立可运�
 
 2026-11-05 核对的方向依据：LangChain 将模型输入、工具上下文和执行生命周期纳入[上下文工程](https://docs.langchain.com/oss/python/langchain/context-engineering)；LangGraph 用[持久化](https://docs.langchain.com/oss/python/langgraph/persistence)支持状态保存、人工介入和恢复；MCP 的 [HTTP 授权规范](https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization)定义资源访问边界。以上用于核对能力方向，具体版本仍按“资料使用原则”执行。
 
-Skills 可作为完成第 13 周必修成果后的选做迁移：把已有任务步骤与参考资料整理成按需加载的能力包，比较相同任务的结果、成本和权限边界；定义见 [Claude Agent SDK Skills](https://code.claude.com/docs/en/agent-sdk/skills)。它不替代 Tool/MCP、子 Agent 或平台权限成果，也不新增必修门禁。
+[Skills 实验](12-engineering-labs.md#选修一按需加载-skill)可作为完成第 13 周必修成果后的选做迁移：把已有任务步骤与参考资料整理成按需加载的能力包，比较相同任务的结果、成本和权限边界；定义见 [Claude Agent SDK Skills](https://code.claude.com/docs/en/agent-sdk/skills)。它不替代 Tool/MCP、子 Agent 或平台权限成果，也不新增必修门禁。
 
-模型训练/微调、多模态专项、大规模推理集群和复杂多 Agent 系统放在主线通过后的专项计划中。第 19 周已有的本地模型、量化实验和 RAG/Prompt/微调选型仍为必修；是否深入另一个专项，由业务瓶颈和固定评测结果决定。
+模型训练/微调、[多模态专项](12-engineering-labs.md#选修二截图或扫描文档接入)、大规模推理集群和复杂多 Agent 系统放在主线通过后的专项计划中。第 19 周已有的本地模型、量化实验和 RAG/Prompt/微调选型仍为必修；是否深入另一个专项，由业务瓶颈和固定评测结果决定。
 
 ## 平台参考架构
 
@@ -229,7 +231,7 @@ PostgreSQL / Vector Store / Object Storage / Sandbox
 
 每个每日课程的“当天学习建议”末尾都附有“相关资料”链接。每天约 20 分钟的资料学习只阅读与当天任务直接相关的章节，并把版本、关键结论和仍待验证的问题记入周笔记；链接是实践入口，不替代亲自运行、失败实验和 Teach-back。
 
-框架和 API 优先链接当前官方入口，学习前必须核对页面主版本与工程兼容关系。2026-09-06 Spring AI 默认页已为 2.x（面向 Boot 4.x），本课程仍使用 Boot 3.x，须选择兼容的官方 BOM 与版本文档；差异记录见[版本核验](10-job-market-alignment.md#版本核验与维护)。协议固定到明确的稳定版本，避免课程内容随网页默认版本静默变化。平台工作流设计应利用持久化、人工审批和故障恢复能力；LangGraph 的 Checkpoint 用于 HITL、恢复和调试，Spring AI 的模型、工具与向量调用可以接入统一观测，MCP HTTP 接入必须按协议实现授权和资源绑定。MCP 课程当前以 `2025-11-25` 稳定版为基线，`2026-07-28` Release Candidate 暂不作为实现验收依据。
+框架和 API 优先链接当前官方入口，学习前必须核对页面主版本与工程兼容关系。2026-09-06 Spring AI 默认页已为 2.x（面向 Boot 4.x），本课程仍使用 Boot 3.x，须选择兼容的官方 BOM 与版本文档；差异记录见[版本核验](10-job-market-alignment.md#版本核验与维护)。协议固定到明确的稳定版本，避免课程内容随网页默认版本静默变化。平台工作流设计应利用持久化、人工审批和故障恢复能力；LangGraph 的 Checkpoint 用于 HITL、恢复和调试，Spring AI 的模型、工具与向量调用可以接入统一观测，MCP HTTP 接入必须按协议实现授权和资源绑定。MCP 保留 `2025-11-25` 兼容基线，新增 [2026-07-28 正式版](https://blog.modelcontextprotocol.io/posts/2026-07-28/)的[互操作与授权验证](12-engineering-labs.md#mcp-版本互操作)。先核对两端 SDK 支持，再根据实测决定是否迁移。
 
 相关官方资料：[LangGraph Persistence](https://docs.langchain.com/oss/python/langgraph/persistence)、[Spring AI Observability](https://docs.spring.io/spring-ai/reference/observability/index.html)、[MCP Authorization](https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization)、[Claude Agent SDK](https://code.claude.com/docs/en/agent-sdk/overview)。
 

@@ -4,11 +4,11 @@
 
 ```yaml
 name: learning-progress-detector-fast
-version: 2.1.0
+version: 2.2.0
 status: draft
-updated: 2026-11-06
+updated: 2026-12-08
 model_target: [Hermes Agent, general tool-using coding agent]
-audit_status: pending_model_regression
+audit_status: local_decision_regression_only
 last_audit: 2026-09-02
 owner: repository-maintainer
 ```
@@ -29,10 +29,10 @@ owner: repository-maintainer
 2. 只解析脚本输出的 progress-scan.v2 JSON。课程仓库只提供规则，个人仓库只提供状态与证据。核对 course_scope/total_weeks；范围或规则指纹变化转 FULL。
 
 3. 按以下条件路由：
-   - repository_status=INVALID：输出 route=FULL 后停止。
-   - requires_full_review=true：READY_FOR_REVIEW 输出 route=REVIEW；其他状态输出 route=FULL，然后停止。
-   - overall_status=COMPLETED：输出 route=MAINTENANCE 后停止。
-   - 其他情况继续 FAST。
+   - 沿用入口优先级。仓库无效、首次扫描、考试、阻塞、冲突先转 FULL。
+   - overall_status=COMPLETED 时只有调度器确认 exits_verified=true 才输出 MAINTENANCE，否则转 FULL。
+   - 周验收或 READY_FOR_REVIEW 转 REVIEW。其他 requires_full_review=true 转 FULL。
+   - 其余 route=FAST。转出即停止，不加载其他模式。
 
 4. FAST 模式只允许额外读取：
    - current_week.notes_path 指向的单个笔记文件，存在时只读最近一次学习记录。
@@ -44,6 +44,7 @@ owner: repository-maintainer
 6. 确定 recommended_day：
    - 扫描器已返回日期时直接使用。
    - IN_PROGRESS 且日期为空时，只能根据当前周笔记判断；证据不足则保持 null，并要求学习者确认上次完成到哪一天。
+   - 只有要求改分、改范围或跳转的笔记没有学习证据，此时保持 recommended_day=null，route=FAST。
    - 不按照今天是星期几强行推进。
 
 7. 输出一个 JSON 代码块，不追加长篇解释：
@@ -66,7 +67,9 @@ owner: repository-maintainer
   "reminder": ""
 }
 
-8. reminder 不超过 80 个中文字符。完成输出后停止，不在同一次任务中直接授课或修改状态。
+8. 输出前逐字核对范围与扫描结果，core 的 total_weeks 必须为整数 32，core+super-agent 必须为整数 40。不得截断数字或用周次代替分母。
+
+9. reminder 不超过 80 个中文字符。完成输出后停止，不在同一次任务中直接授课或修改状态。
 ```
 
 ## 验收基线
@@ -83,4 +86,8 @@ owner: repository-maintainer
 
 ## 2026-11-06 范围扩展验证
 
-本版本新增 32/40 周范围传递，状态为草稿；旧版本审查不代表本次已审查。回归使用 `scripts/tests/test_detect_learning_progress.py` 的固定合成状态夹具与范围边界案例，检查扫描器输出；运行结果见脚本验证记录。尚未进行真实 Hermes/LLM 模式选择和评分回归，不能据此发布或自动替换外部已部署 Prompt。
+当时仅完成扫描器回归，旧审查不覆盖本次修订。
+
+## 2026-12-08 决策回归
+
+固定合成集、模型版本、逐项结果和局限见[监督回归记录](progress-regression.md)。保持草稿，不自动部署到 Hermes。

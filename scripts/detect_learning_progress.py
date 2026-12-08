@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Scan a learner repository against this course without calling an LLM."""
 
 from __future__ import annotations
@@ -11,7 +10,6 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-
 WEEK_COUNT = 32
 REINFORCED_WEEK_COUNT = 40
 COURSE_FILES = (
@@ -21,6 +19,7 @@ COURSE_FILES = (
     "learning-plan/00-learning-method.md",
     "learning-plan/06-deliverable-standards.md",
     "learning-plan/07-instructor-supervision.md",
+    "learning-plan/12-engineering-labs.md",
     "learning-plan/stages/README.md",
     "deliverables/README.md",
 )
@@ -370,7 +369,13 @@ def scan(
         None,
     )
 
-    rules_paths = [*course_required, *[stage.path for stage in stages]]
+    rules_paths = [
+        *course_required, *(stage.path for stage in stages),
+        *(f"deliverables/week-{w:02d}/README.md" for w in range(1, WEEK_COUNT + 1)),
+        "scripts/supervision_guard.py",
+        "prompts/progress-detection.md", "prompts/progress-detection-fast.md",
+        "prompts/progress-review.md", "prompts/progress-detection-full.md",
+    ]
     progress_paths = [
         "deliverables/README.md",
         *[
